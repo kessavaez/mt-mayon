@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mt. Mayon Dual Mode</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    #inactive:checked~.bg-inactive,
+    #inactiveInfo:checked~.bg-inactive {
+      opacity: 1;
+    }
+
+    #active:checked~.bg-active,
+    #activeInfo:checked~.bg-active {
+      opacity: 1;
+    }
+
+    .mode-switch {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    label.mode-btn {
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50px;
+      padding: 10px 20px;
+      color: #fff;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: 0.3s;
+    }
+
+    label.mode-btn:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    input[type="radio"] {
+      display: none;
+    }
+
+    .glass-card {
+      backdrop-filter: blur(20px) saturate(180%);
+      background-color: rgba(255, 255, 255, 0.15);
+      border-radius: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      padding: 40px;
+      max-width: 650px;
+      text-align: center;
+      margin: auto;
+      transition: 0.8s;
+    }
+
+    .content p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .glow-button {
+      border: none;
+      border-radius: 50px;
+      padding: 12px 30px;
+      color: white;
+      background: linear-gradient(90deg, #00d4ff, #0078ff);
+      box-shadow: 0 0 20px rgba(0, 120, 255, 0.6);
+      transition: 0.3s;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    #active:checked~.content-container .glow-button {
+      background: linear-gradient(90deg, #ff512f, #dd2476);
+      box-shadow: 0 0 20px rgba(255, 80, 50, 0.6);
+    }
+
+    .glow-button:hover {
+      transform: scale(1.05);
+    }
+
+    #inactive:checked~.content-container .inactiveText {
+      display: block;
+    }
+
+    #inactive:checked~.content-container .activeText {
+      display: none;
+    }
+
+    #active:checked~.content-container .inactiveText {
+      display: none;
+    }
+
+    #active:checked~.content-container .activeText {
+      display: block;
+    }
+
+    #inactive:checked~.content-container label[for="inactiveInfo"] {
+      display: inline-block;
+    }
+
+    #inactive:checked~.content-container label[for="activeInfo"] {
+      display: none;
+    }
+
+    #active:checked~.content-container label[for="inactiveInfo"] {
+      display: none;
+    }
+
+    #active:checked~.content-container label[for="activeInfo"] {
+      display: inline-block;
+    }
+
+    .info-section {
+      position: absolute;
+      inset: 0;
+      padding: 80px 12vw;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      display: none;
+      z-index: 5;
+      height: 100%;
+    }
+
+    .info-section h2 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .info-section h4 {
+      font-weight: 400;
+      margin-bottom: 25px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .info-section p {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 25px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    #inactiveInfo:checked~.info-inactive,
+    #activeInfo:checked~.info-active {
+      display: block;
+    }
+
+    #inactiveInfo:checked~.content-container,
+    #activeInfo:checked~.content-container {
+      display: none;
+    }
+
+    footer {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+    }
+
+    .content-container {
+      position: relative;
+      z-index: 1;
+    }
+
+    .info-section {
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    .info-section {
+      backdrop-filter: blur(15px);
+      transition: opacity 0.5s ease;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Hidden toggles -->
+  <input type="radio" name="mode" id="inactive" checked>
+  <input type="radio" name="mode" id="active">
+  <input type="radio" name="mode" id="inactiveInfo">
+  <input type="radio" name="mode" id="activeInfo">
+
+  <!-- Backgrounds -->
+  <img src="assets/mayon_inactive.jpg" class="bg bg-inactive" alt="Inactive Mayon">
+  <img src="assets/mayon_active.jpg" class="bg bg-active" alt="Active Mayon">
+
+  <!-- Mode toggle -->
+  <div class="mode-switch">
+    <label class="mode-btn" for="inactive">Inactive Mode</label>
+    <label class="mode-btn" for="active">Active Mode</label>
+  </div>
+
+  <!-- Main content -->
+  <div class="d-flex justify-content-center align-items-center vh-100 content-container my-3">
+    <div class="glass-card text-white">
+      <h1>Mt. Mayon</h1>
+      <p class="inactiveText">
+        In its peaceful slumber, Mt. Mayon stands as a symbol of nature's perfection,
+        a harmonious balance between earth and sky. Its lush greenery and clear daylight skies
+        remind us that even the most powerful forces can rest in beauty and grace.
+      </p>
+      <p class="activeText">
+        When Mt. Mayon awakens, it transforms into a breathtaking display of fiery power.
+        The molten lava, glowing skies, and roaring energy remind us of the fragile beauty
+        behind destruction, showing that even chaos can be magnificent.
+      </p>
+      <label class="glow-button mt-3" for="inactiveInfo">Explore the Calm</label>
+      <label class="glow-button mt-3" for="activeInfo">Witness the Power</label>
+    </div>
+  </div>
+
+  <!-- Inactive Info -->
+  <div class="info-section info-inactive">
+    <h2>The Grace of Stillness</h2>
+    <h4>Where Perfection Meets Peace</h4>
+    <p>Rising proudly from the heart of Albay, Mt. Mayon stands as a masterpiece of nature, a mountain so flawlessly
+      formed that it's known worldwide as the Perfect Cone. In this tranquil state, the volcano reveals its most
+      breathtaking side: slopes wrapped in vibrant green, gentle winds sweeping across rice fields, and clouds that rest
+      lightly upon its symmetrical peak.</p>
+    <p>Every curve of Mayon tells a story of serenity and balance. From sunrise to dusk, its calm beauty mirrors the
+      peaceful rhythm of the Bicol Region, a landscape that nourishes farms, welcomes travelers, and inspires local
+      legends.</p>
+    <h4>Geography & Setting</h4>
+    <p>Nestled within the province of Albay in the Bicol Region, Mt. Mayon rises 2,463 meters (8,081 ft) above sea
+      level, its perfect symmetry visible from the neighboring towns of Legazpi, Daraga, Camalig, Guinobatan, Ligao,
+      Tabaco, Malilipot, and Santo Domingo. The mountain's elegance has made it a protected national park and one of the
+      Philippines' most beloved natural icons.</p>
+    <h4>Culture & Legend</h4>
+    <p>The volcano's name comes from the Bicolano word "Magayon," meaning beautiful. According to legend, Mayon was
+      formed from the tragic love story of Princess Magayon and Warrior Panganoron, whose devotion turned into eternal
+      rest beneath the mountain. Today, that legend still breathes through the people of Albay, giving Mayon not only
+      shape, but soul.</p>
+    <h4>Tourism & Experience</h4>
+    <p>Visitors from around the world come to witness its calm magnificence. Whether through ATV adventures, trekking
+      trails, or peaceful viewing decks, Mayon offers an unforgettable invitation: to pause, breathe, and admire
+      perfection born of patience.</p>
+    <label class="mode-btn mt-4" for="inactive">⬅ Back</label>
+  </div>
+
+  <!-- Active Info -->
+  <div class="info-section info-active">
+    <h2>The Beauty of Disaster</h2>
+    <h4>When Majesty Awakens</h4>
+    <p>When Mt. Mayon awakens, it transforms into a breathtaking display of fiery power. The molten lava, glowing skies,
+      and roaring energy remind us of the fragile beauty behind destruction, showing that even chaos can be magnificent.
+    </p>
+    <p>As one of the most active volcanoes in the Philippines, Mayon’s eruptions are both feared and admired. Its fiery
+      display reshapes the landscape while maintaining its flawless cone, proof that symmetry can survive even the most
+      violent storms of nature.</p>
+    <h4>Volcanic Activity</h4>
+    <p>Throughout its history, Mayon has erupted more than fifty times, each event marking the land with both loss and
+      renewal. The most recent eruption in 2023 painted the night sky with molten red, while ash and smoke blanketed
+      nearby towns — a reminder of the mountain’s living force.</p>
+    <h4>Symbolism & Resilience</h4>
+    <p>For the people of Bicol, Mayon’s eruptions are not only warnings of nature’s power but also lessons in endurance.
+      The fertile soil that follows each eruption gives new life to farms and forests, turning destruction into creation
+      — a cycle of rebirth that defines the spirit of the region.</p>
+    <h4>Experience & Reflection</h4>
+    <p>In its active form, Mayon becomes a beacon of awe. Its glowing summit lights up the night, calling to those who
+      seek to understand beauty beyond calmness — beauty that burns, reshapes, and renews. Standing before it is to
+      witness nature’s balance between grace and fury, serenity and strength.</p>
+    <label class="mode-btn mt-4" for="active">⬅ Back</label>
+  </div>
+
+  <footer>Mt. Mayon Dual Mode Experience — Nature’s Balance and Power</footer>
+</body>
+
+</html>
